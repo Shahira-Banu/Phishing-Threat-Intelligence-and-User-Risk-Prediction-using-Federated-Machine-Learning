@@ -1,0 +1,2 @@
+# Phishing-Threat-Intelligence-and-User-Risk-Prediction-using-Federated-Machine-Learning
+Developed FedPhishLLM, a privacy-preserving phishing detection system using Federated Learning and multimodal LLMs. Enables decentralized training without sharing sensitive data and provides explainable outputs like brand and intent detection. Achieved 95% accuracy and supports multilingual, scalable, real-world deployment.
