@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Security Mail</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f1f3f4;
+}
+
+.header{
+display:flex;
+align-items:center;
+padding:10px;
+background:white;
+border-bottom:1px solid #ddd;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+color:#d93025;
+margin-right:20px;
+}
+
+.search{
+flex:1;
+}
+
+.search input{
+width:60%;
+padding:8px;
+border-radius:20px;
+border:1px solid #ccc;
+}
+
+.container{
+display:flex;
+height:90vh;
+}
+
+.sidebar{
+width:200px;
+background:#fff;
+border-right:1px solid #ddd;
+padding:10px;
+}
+
+.sidebar div{
+padding:10px;
+cursor:pointer;
+}
+
+.sidebar div:hover{
+background:#f1f3f4;
+}
+
+.mail-list{
+flex:1;
+overflow:auto;
+background:white;
+}
+
+.mail{
+display:flex;
+padding:12px;
+border-bottom:1px solid #eee;
+cursor:pointer;
+}
+
+.mail:hover{
+background:#f6f6f6;
+}
+
+.sender{
+font-weight:bold;
+width:200px;
+}
+
+.subject{
+flex:1;
+}
+
+.time{
+color:gray;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="logo">Gmail</div>
+
+<div class="search">
+<input placeholder="Search mail">
+</div>
+
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+
+<div><b>Inbox</b></div>
+<div>Starred</div>
+<div>Sent</div>
+<div>Drafts</div>
+
+</div>
+
+<div class="mail-list" id="mailList"></div>
+
+</div>
+
+<script>
+
+/* get selected alert from notification click */
+
+let alert = JSON.parse(localStorage.getItem("selectedAlert"));
+
+let container = document.getElementById("mailList");
+
+/* check if alert exists */
+
+if(alert){
+
+let mail = document.createElement("div");
+
+mail.className="mail";
+
+mail.innerHTML = `
+<div class="sender">Security Monitoring System</div>
+<div class="subject">${alert.title}</div>
+<div class="time">Now</div>
+`;
+
+mail.onclick = function(){
+
+window.location = "email_view.html";
+
+};
+
+container.appendChild(mail);
+
+}
+
+</script>
+
+</body>
+</html>

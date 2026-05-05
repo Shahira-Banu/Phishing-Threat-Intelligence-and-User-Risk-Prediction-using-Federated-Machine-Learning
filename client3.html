@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Client3 Notification Center</title>
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<script src="alert_listener.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:-apple-system, BlinkMacSystemFont, sans-serif;
+background:url("https://images.unsplash.com/photo-1557683316-973673baf926") no-repeat center center fixed;
+background-size:cover;
+min-height:100vh;
+}
+
+.header{
+background:rgba(0,0,0,0.5);
+color:white;
+text-align:center;
+padding:30px;
+backdrop-filter:blur(5px);
+}
+
+.time{font-size:55px;font-weight:300;}
+.date{font-size:18px;}
+
+.notification{
+background:white;
+margin:15px;
+padding:15px;
+border-radius:20px;
+box-shadow:0 4px 15px rgba(0,0,0,0.2);
+cursor:pointer;
+}
+
+.title{
+font-weight:bold;
+font-size:16px;
+margin-bottom:5px;
+}
+
+.high{border-left:6px solid #ff3b30;}
+.medium{border-left:6px solid #ff9500;}
+.low{border-left:6px solid #34c759;}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<div class="time" id="clock"></div>
+<div class="date" id="date"></div>
+<h2>Client3 Notification Center</h2>
+</div>
+
+<div id="notifications"></div>
+
+<script>
+
+const socket = io("http://localhost:5000");
+
+/* CLOCK */
+function updateClock(){
+    const now = new Date();
+    document.getElementById("clock").innerText =
+    now.getHours()+":"+String(now.getMinutes()).padStart(2,'0');
+    document.getElementById("date").innerText =
+    now.toDateString();
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+/* ASK SERVER */
+setInterval(() => {
+    socket.emit("request_alerts");
+}, 3000);
+
+/* PREVIEW MESSAGE */
+function buildPreview(modality,risk){
+
+if(risk==="HIGH"){
+return "🚨 Critical "+modality+" phishing detected";
+}
+
+if(risk==="MEDIUM"){
+return "⚠ Suspicious "+modality+" behaviour detected";
+}
+
+return "✅ "+modality+" activity appears safe";
+
+}
+
+/* RECEIVE ALERT */
+socket.on("security_alert", function(data){
+
+if(data.client !== "client3") return;
+
+let box = document.createElement("div");
+box.className = "notification " + data.risk_level.toLowerCase();
+
+box.innerHTML =
+"<div class='title'>Client3 Security • "+data.time+"</div>"+
+"<div>"+buildPreview(data.modality,data.risk_level)+"</div>";
+
+/* CLICK → STORE → REDIRECT */
+box.onclick = function(){
+
+let key = data.client + "_alerts";
+
+let alerts = JSON.parse(localStorage.getItem(key) || "[]");
+
+let newAlert = {
+    id: Date.now(),
+    sender: "admin@security.com",
+    subject: buildPreview(data.modality, data.risk_level),
+    body:
+    "🚨 SECURITY ALERT\n\n"+
+    "Client: "+data.client+"\n"+
+    "Type: "+data.modality+"\n"+
+    "Risk: "+data.risk_level+"\n\n"+
+    "This is a phishing detection alert.\n\n"+
+    "— Security Monitoring System",
+    time: data.time
+};
+
+alerts.unshift(newAlert);
+
+/* 🔥 STORE PROPERLY */
+localStorage.setItem(key, JSON.stringify(alerts));
+
+/* 🔥 REDIRECT WITH CLIENT */
+window.location.href = "http://localhost:3000/?client=" + data.client;
+
+};
+
+/* ADD TO UI */
+document.getElementById("notifications").prepend(box);
+
+});
+
+</script>
+
+</body>
+</html>

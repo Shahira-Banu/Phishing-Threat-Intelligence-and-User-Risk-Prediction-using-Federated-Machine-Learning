@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Client1 Notification Center</title>
+
+<script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+<script src="alert_listener.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+background:linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+min-height:100vh;
+}
+
+.header{
+background:rgba(0,0,0,0.55);
+color:white;
+text-align:center;
+padding:35px;
+}
+
+.time{font-size:56px;font-weight:300;}
+.date{font-size:18px}
+
+.notification{
+background:white;
+margin:15px auto;
+padding:18px;
+width:90%;
+max-width:850px;
+border-radius:15px;
+cursor:pointer;
+}
+
+.high{border-left:6px solid red;}
+.medium{border-left:6px solid orange;}
+.low{border-left:6px solid green;}
+
+.title{font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<div class="time" id="clock"></div>
+<div class="date" id="date"></div>
+<h2>Client1 Notification Center</h2>
+</div>
+
+<div id="notifications"></div>
+
+<script>
+
+const socket = io("http://localhost:5000");
+
+/* CLOCK */
+function updateClock(){
+const now = new Date();
+
+document.getElementById("clock").innerText =
+now.getHours()+":"+String(now.getMinutes()).padStart(2,'0');
+
+document.getElementById("date").innerText =
+now.toDateString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+/* PREVIEW */
+function buildPreview(modality,risk){
+
+if(risk==="HIGH"){
+return "🚨 Critical "+modality+" phishing detected";
+}
+if(risk==="MEDIUM"){
+return "⚠ Suspicious "+modality+" behaviour detected";
+}
+return "✅ "+modality+" activity appears safe";
+}
+
+/* RECEIVE ALERT */
+socket.on("security_alert", function(data){
+
+if(data.client !== "client1") return;
+
+let box = document.createElement("div");
+box.className = "notification "+data.risk_level.toLowerCase();
+
+box.innerHTML =
+"<div class='title'>Client1 • "+data.time+"</div>"+
+"<div>"+buildPreview(data.modality,data.risk_level)+"</div>";
+
+/* CLICK → JUST REDIRECT (NO DATA LOSS) */
+box.onclick = function(){
+window.location.href = "http://localhost:3000/?client=client1";
+};
+
+document.getElementById("notifications").prepend(box);
+
+});
+
+</script>
+
+</body>
+</html>
